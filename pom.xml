@@ -11,6 +11,7 @@
 
     <modules>
         <module>tetris-core</module>
+        <module>tetris-app</module>
     </modules>
 
     <properties>

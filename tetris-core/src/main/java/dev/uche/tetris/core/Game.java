@@ -89,6 +89,15 @@ public final class Game {
     public int level() { return 1 + linesCleared / 10; }
     public boolean isGameOver() { return gameOver; }
 
+    /** How long the piece waits before falling one row. Faster at higher levels. */
+    public long dropIntervalMillis() {
+        return dropIntervalMillisForLevel(level());
+    }
+
+    public static long dropIntervalMillisForLevel(int level) {
+        return Math.max(100, 800 - (level - 1) * 70L);
+    }
+
     // ---- Internals ----
 
     private boolean tryReplace(Piece candidate) {

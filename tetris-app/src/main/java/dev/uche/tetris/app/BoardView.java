@@ -6,6 +6,8 @@ import dev.uche.tetris.core.Game;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.TextAlignment;
 
 /** Draws a Game onto a canvas. It only reads the game; it never changes it. */
 public final class BoardView extends Canvas {
@@ -15,10 +17,15 @@ public final class BoardView extends Canvas {
     private static final Color BACKGROUND = Color.web("#111418");
     private static final Color GRID = Color.web("#1e232a");
 
-    private final Game game;
+    private Game game;
 
     public BoardView(Game game) {
         super(game.board().width() * CELL_SIZE, game.board().height() * CELL_SIZE);
+        this.game = game;
+    }
+
+    /** Used when the player restarts: draw this new game from now on. */
+    public void setGame(Game game) {
         this.game = game;
     }
 
@@ -44,10 +51,26 @@ public final class BoardView extends Canvas {
         for (Cell c : game.currentPiece().cells()) {
             drawCell(g, c.row(), c.col(), pieceColour);
         }
+
+        if (game.isGameOver()) {
+            drawGameOver(g);
+        }
     }
 
     private void drawCell(GraphicsContext g, int row, int col, Color colour) {
         g.setFill(colour);
         g.fillRect(col * CELL_SIZE + 1, row * CELL_SIZE + 1, CELL_SIZE - 2, CELL_SIZE - 2);
+    }
+
+    private void drawGameOver(GraphicsContext g) {
+        g.setFill(Color.rgb(0, 0, 0, 0.7)); // see-through black
+        g.fillRect(0, 0, getWidth(), getHeight());
+
+        g.setFill(Color.WHITE);
+        g.setTextAlign(TextAlignment.CENTER);
+        g.setFont(Font.font(32));
+        g.fillText("GAME OVER", getWidth() / 2, getHeight() / 2);
+        g.setFont(Font.font(16));
+        g.fillText("Press Enter to play again", getWidth() / 2, getHeight() / 2 + 32);
     }
 }

@@ -1,36 +1,57 @@
 # Tetris FX
-![CI](https://github.com/uche-great/tetris-fx/actions/workflows/ci.yml/badge.svg)
-A Tetris game written in Java, with a JavaFX desktop UI and (coming soon) an online leaderboard powered by Spring Boot.
 
-I'm building this project to learn Java and Spring Boot, step by step, with tests for every feature.
+![CI](https://github.com/uchegreat/tetris-fx/actions/workflows/ci.yml/badge.svg)
 
-## Tech stack
+A Tetris game written in **Java 21** and **JavaFX**, with an online top-10 leaderboard served by a separate **Spring Boot** API: [tetris-leaderboard](https://github.com/uchegreat/tetris-leaderboard).
 
-- Java 21
-- Maven (multi-module build)
-- JUnit 5 for testing
-- JavaFX (UI, coming soon)
-- Spring Boot leaderboard (separate repo, coming soon)
+![Gameplay](docs/screenshot.png)
 
-## Project structure
+## Features
 
-| Module | What it does |
+- All 7 tetrominoes, with rotation and wall kicks
+- Line clearing, scoring (100 / 300 / 500 / 800 × level) and levels that speed up every 10 lines
+- Next-piece preview
+- Online top-10 leaderboard; the game still works if the server is offline
+- 100+ unit tests, run automatically on every push with GitHub Actions
+
+## Controls
+
+| Key | Action |
 |---|---|
-| `tetris-core` | Pure game logic: board, pieces, movement, scoring. No UI code, so it is easy to test. |
-| `tetris-app` | JavaFX user interface *(coming soon)* |
+| ← → | Move |
+| ↑ | Rotate |
+| ↓ | Soft drop |
+| Space | Hard drop |
+| Enter | Restart after game over |
 
-## Running the tests
+## Architecture
 
-Open the project in IntelliJ IDEA, then in the Maven panel run **tetris-fx → Lifecycle → test**.
+| Module | Responsibility |
+|---|---|
+| `tetris-core` | Pure game logic: board, pieces, collision, line clearing, scoring, game loop. No UI code, fully unit tested. |
+| `tetris-app` | JavaFX window, keyboard input, rendering, and an HTTP client for the leaderboard. |
 
-## Roadmap
+Design decisions:
 
-- [x] Game board with tests
-- [ ] Tetris pieces and rotation
-- [ ] Movement and collision
-- [ ] Line clearing and scoring
-- [ ] Game loop
-- [ ] JavaFX UI
-- [ ] Keyboard controls
-- [ ] Spring Boot leaderboard
-- [ ] Continuous integration (GitHub Actions)
+- **Logic separated from UI:** every game rule is tested without opening a window.
+- **Immutable pieces:** moving or rotating returns a new `Piece`, so a move is "try it, keep it only if it fits".
+- **Dependency injection for randomness:** `Game` takes a `Supplier<TetrominoType>`, so tests use fixed piece sequences.
+- **Non-blocking network calls:** leaderboard requests run on background threads, so the game never freezes.
+
+## Running
+
+Requires JDK 21.
+
+```bash
+./mvnw test                          # run all tests (Windows: mvnw.cmd test)
+./mvnw install -DskipTests           # build
+./mvnw -pl tetris-app javafx:run     # play
+```
+
+Or open the project in IntelliJ IDEA and run `dev.uche.tetris.app.Launcher`.
+
+To see the leaderboard, start [tetris-leaderboard](https://github.com/uchegreat/tetris-leaderboard) first (it runs on `http://localhost:8080`).
+
+## What I learned
+
+Java fundamentals (records, enums, generics, lambdas, streams, checked vs unchecked exceptions), test-driven development with JUnit 5, multi-module Maven builds, JavaFX rendering and event handling, HTTP clients and JSON, background threads, and CI with GitHub Actions.

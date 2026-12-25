@@ -4,7 +4,9 @@
 
 A Tetris game written in **Java 21** and **JavaFX**, with an online top-10 leaderboard served by a separate **Spring Boot** API: [tetris-leaderboard](https://github.com/uchegreat/tetris-leaderboard).
 
-![Gameplay](docs/screenshot.png)
+API: [tetris-leaderboard](https://github.com/uchegreat/tetris-leaderboard).
+
+https://github.com/user-attachments/assets/35b325e1-d965-4870-b5fc-c8452c6ef430
 
 ## Features
 
